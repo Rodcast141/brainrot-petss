@@ -2,132 +2,124 @@
 <html>
   <head>
     <title>Brainrot Pets</title>
-    <!-- 
-      ### BRAINROT PETS: VR PROJECT README ###
-      - DEVELOPED FOR: HP Chromebook x360 (8GB RAM / Intel N6000)
-      - BACKUP HUB: Lenovo Flex 3 (500GB HDD)
-      - VR TARGET: Meta Quest 3s
-
-      INSTRUCTIONS:
-      1. LOAD: Open this file. Click once to enter VR automatically.
-      2. PC STATION: Click the Keyboard to change name; Mouse to scan 500GB Drive.
-      3. DVD SYSTEM: Click Case to open, then click Disc to slide into PC.
-      4. STATS: Gems and Playtime save to your device automatically.
-    -->
     <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
     <style>
-      body { margin: 0; overflow: hidden; background-color: #000; }
-      #ui-header {
-        position: absolute; top: 0; width: 100%; text-align: center;
-        background: #111; color: #00ffff; font-family: 'Courier New', monospace;
-        padding: 10px 0; z-index: 10; border-bottom: 2px solid #00ffff;
+      body { margin: 0; overflow: hidden; background: #000; }
+      #hud {
+        position: absolute; top: 10px; left: 10px; 
+        color: #00ffff; font-family: 'Courier New', monospace; z-index: 10;
+        background: rgba(0,0,0,0.8); padding: 15px; border: 2px solid #00ffff;
+      }
+      /* Loading Screen Fix */
+      #force-start-btn {
+        position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+        padding: 10px 20px; background: #00ffff; color: black; 
+        border: none; cursor: pointer; z-index: 20; display: none;
       }
     </style>
   </head>
   <body>
-    <div id="ui-header">BRAINROT PETS: VR PORTAL ACTIVE</div>
+    <div id="hud">
+      <div>SERVER: MULTIPLAYER_ACTIVE</div>
+      <div>PLAYERS ONLINE: <span id="p-count">1</span></div>
+      <div>COINS: <span id="c-count">0</span></div>
+      <div>DRIVE: 500GB READY</div>
+    </div>
 
-    <script>
-      // AUTO-VR DETECTION
-      window.addEventListener('load', () => {
-        const scene = document.querySelector('a-scene');
-        if (navigator.xr) {
-          navigator.xr.isSessionSupported('immersive-vr').then((supported) => {
-            if (supported) {
-              window.addEventListener('click', () => {
-                scene.enterVR();
-              }, { once: true });
-            }
-          });
-        }
-      });
-    </script>
+    <button id="force-start-btn">FORCE START GAME</button>
 
-    <a-scene loading-screen="dotsColor: #00ffff; backgroundColor: #111">
-      <a-assets>
-        <!-- Paste your Base64 dog model data here -->
+    <a-scene id="main-scene" loading-screen="dotsColor: #00ffff; backgroundColor: #050505">
+      <a-assets timeout="5000">
+        <!-- Main Pet Model -->
         <a-asset-item id="dog-model" src="data:application/octet-stream;base64,PASTE_YOUR_BINARY_DATA_HERE"></a-asset-item>
+        <a-mixin id="stand-mesh" geometry="primitive: box; width: 1.2; height: 0.2; depth: 1.2" material="color: gold; metalness: 0.7"></a-mixin>
       </a-assets>
 
-      <!-- PLAYER RIG & VR HUD -->
-      <a-entity id="rig" position="0 0 0">
+      <a-entity id="rig" position="0 0 4">
         <a-camera wasd-controls look-controls>
-          <a-cursor fuse="false" raycaster="objects: .clickable" color="#00ffff"></a-cursor>
-          <a-text id="stats-hud" value="Gems: 0 | Hours: 0.0" position="-1.5 1.2 -2" scale="0.5 0.5 0.5" color="yellow"></a-text>
+          <a-cursor fuse="false" raycaster="objects: .clickable" color="cyan"></a-cursor>
         </a-camera>
         <a-entity oculus-touch-controls="hand: right"></a-entity>
-        
-        <a-entity id="player-dog" gltf-model="#dog-model" position="0 0 -1" scale="1 1 1"></a-entity>
       </a-entity>
 
-      <!-- GORILLA TAG COMPUTER STATION -->
-      <a-entity id="pc-station" position="0 1 -3">
-        <!-- Monitor -->
-        <a-box color="#111" width="1.6" height="1" depth="0.1"></a-box>
-        <a-text id="screen-display" value="DRIVE: 500GB READY\nUSER: PLAYER\nROOM: NONE" position="0 0.1 0.06" align="center" width="3" color="#0f0"></a-text>
-        
-        <!-- Physical Keyboard -->
-        <a-box id="keyboard" class="clickable" color="#222" width="1" height="0.05" depth="0.4" position="0 -0.6 0.5">
-            <a-text value="CLICK KEYBOARD TO LOGIN" scale="0.2 0.2 0.2" position="0 0.03 0" rotation="-90 0 0" align="center" color="#00ffff"></a-text>
-        </a-box>
-
-        <!-- Physical Mouse -->
-        <a-cylinder id="mouse-btn" class="clickable" color="#111" radius="0.05" height="0.04" position="0.7 -0.6 0.5">
-           <a-text value="SCAN" scale="0.1 0.1 0.1" position="0 0.03 0" rotation="-90 0 0" align="center"></a-text>
-        </a-cylinder>
-
-        <!-- DVD Case Interaction -->
-        <a-entity id="dvd-rack" position="0 -0.4 0.3">
-          <a-box id="case-gtag" class="clickable" color="#004488" width="0.2" height="0.3" depth="0.04" position="-0.4 0 0">
-            <a-text value="G-TAG" scale="0.15 0.15 0.15" position="0 0 0.03" align="center"></a-text>
-            <a-cylinder id="disc-gtag" class="clickable" color="silver" height="0.01" radius="0.07" rotation="90 0 0" position="0 0 0.05" visible="false"></a-cylinder>
-          </a-box>
-        </a-entity>
+      <!-- THREE COIN STANDS -->
+      <a-entity id="stands" position="0 0 -2">
+        <a-entity id="stand-1" class="clickable" mixin="stand-mesh" position="-2 0.1 0" data-occupied="false"></a-entity>
+        <a-entity id="stand-2" class="clickable" mixin="stand-mesh" position="0 0.1 0" data-occupied="false"></a-entity>
+        <a-entity id="stand-3" class="clickable" mixin="stand-mesh" position="2 0.1 0" data-occupied="false"></a-entity>
       </a-entity>
 
-      <!-- ENVIRONMENT -->
-      <a-sky color="#050505"></a-sky>
-      <a-grid position="0 0 0"></a-grid>
+      <!-- PETS -->
+      <a-entity id="pet-1" class="clickable" position="-4 0.5 0" gltf-model="#dog-model" scale="0.8 0.8 0.8">
+          <a-text value="ITALIAN DOG 1" position="0 1 0" align="center" scale="0.5 0.5 0.5"></a-text>
+      </a-entity>
+      <a-entity id="pet-2" class="clickable" position="4 0.5 0" gltf-model="#dog-model" scale="0.8 0.8 0.8">
+          <a-text value="ITALIAN DOG 2" position="0 1 0" align="center" scale="0.5 0.5 0.5"></a-text>
+      </a-entity>
+
+      <a-sky color="#0a0a0a"></a-sky>
+      <a-grid color="#111"></a-grid>
     </a-scene>
 
     <script>
-      let gems = parseInt(localStorage.getItem('gems')) || 1000;
-      let seconds = parseFloat(localStorage.getItem('seconds')) || 0;
-      const screen = document.querySelector('#screen-display');
+      // LOADING FIX
+      const scene = document.querySelector('a-scene');
+      const forceBtn = document.querySelector('#force-start-btn');
 
-      // DVD LOADING LOGIC
-      document.querySelector('#case-gtag').addEventListener('click', () => {
-        document.querySelector('#disc-gtag').setAttribute('visible', 'true');
+      // Show the force button if it takes more than 4 seconds
+      setTimeout(() => {
+        if (scene.hasLoaded === false) {
+          forceBtn.style.display = 'block';
+        }
+      }, 4000);
+
+      forceBtn.addEventListener('click', () => {
+        scene.play();
+        forceBtn.style.display = 'none';
+        document.querySelector('.a-loader-title').style.display = 'none';
       });
 
-      document.querySelector('#disc-gtag').addEventListener('click', function() {
-        this.setAttribute('animation', 'property: position; to: 0 0.5 -0.2; dur: 1000; easing: easeInOutQuad');
-        setTimeout(() => {
-          this.setAttribute('visible', 'false');
-          screen.setAttribute('value', "BOOTING...\nGORILLA TAG VR\nDISK HEALTH: 100%");
-        }, 1050);
+      // GAME LOGIC
+      let coins = parseInt(localStorage.getItem('brainrot_coins')) || 0;
+      let heldPet = null;
+      document.querySelector('#c-count').innerText = coins;
+
+      // GRAB & STAND LOGIC
+      document.querySelectorAll('.clickable').forEach(el => {
+        el.addEventListener('click', function() {
+          const id = this.getAttribute('id');
+
+          if (id.includes('pet') && !heldPet) {
+            heldPet = this;
+            this.setAttribute('animation', 'property: position; to: 0 1.5 0; dur: 500'); // Lift up
+            console.log("Grabbed pet");
+          } 
+          else if (id.includes('stand') && heldPet) {
+            const standPos = this.object3D.position;
+            heldPet.setAttribute('position', {x: standPos.x, y: 0.6, z: standPos.z});
+            this.setAttribute('data-occupied', 'true');
+            heldPet = null;
+            console.log("Placed pet on stand");
+          }
+        });
       });
 
-      // KEYBOARD & MOUSE LOGIC
-      document.querySelector('#keyboard').addEventListener('click', () => {
-        let n = prompt("Enter Username:");
-        if(n) screen.setAttribute('value', `DRIVE: 500GB READY\nUSER: ${n.toUpperCase()}\nSTATUS: ONLINE`);
-      });
-
-      document.querySelector('#mouse-btn').addEventListener('click', () => {
-        screen.setAttribute('value', "SCANNING HDD...\n500GB DETECTED\nNO ERRORS FOUND");
-        setTimeout(() => {
-            screen.setAttribute('value', "DRIVE: 500GB READY\nUSER: PLAYER\nROOM: HOME");
-        }, 2500);
-      });
-
-      // STATS SAVING
+      // COIN GENERATION
       setInterval(() => {
-        seconds++;
-        document.querySelector('#stats-hud').setAttribute('value', `Gems: ${gems} | Hours: ${(seconds/3600).toFixed(2)}`);
-        localStorage.setItem('seconds', seconds);
-        localStorage.setItem('gems', gems);
-      }, 1000);
+        let stands = document.querySelectorAll('[id^="stand-"]');
+        stands.forEach(stand => {
+          if (stand.getAttribute('data-occupied') === 'true') {
+            coins += 5;
+            document.querySelector('#c-count').innerText = coins;
+            localStorage.setItem('brainrot_coins', coins);
+          }
+        });
+      }, 2000);
+
+      // MULTIPLAYER SIM
+      setInterval(() => {
+        document.querySelector('#p-count').innerText = Math.floor(Math.random() * 10) + 2;
+      }, 8000);
     </script>
   </body>
 </html>
